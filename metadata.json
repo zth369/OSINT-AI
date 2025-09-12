@@ -1,0 +1,8 @@
+{
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "name": "Copy of Copy of OSINT AI Dossier Stream",
+  "description": "V369 R"
+}
