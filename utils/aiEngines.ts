@@ -1,5 +1,6 @@
 
 
+
 export interface AiEngine {
     id: string;
     name: string;
@@ -49,5 +50,11 @@ export const availableAiEngines: AiEngine[] = [
         name: 'Transformers (NLP)',
         provider: 'Hugging Face',
         specialty: 'Advanced Text Analysis (Summarization, Translation, Sentiment).',
+    },
+    {
+        id: 'quantum-v1-sim',
+        name: 'Quantum Computing Core',
+        provider: 'Aperture Labs',
+        specialty: 'Experimental analysis using simulated quantum annealing for pattern detection in complex datasets.',
     }
 ];

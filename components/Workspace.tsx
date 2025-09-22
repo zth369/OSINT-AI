@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { AnalysisPoint, CrossVectorAnalysisResponse } from '../utils/historyStorage';
+import { AnalysisPoint, CrossVectorAnalysisResponse, Source } from '../utils/historyStorage';
 import { 
     AiLogEntry, 
     TargetProfileData, 
@@ -34,6 +34,7 @@ import { SwiftApiChannelPanel } from './SwiftApiChannelPanel';
 import { ThreatIntelPanel } from './ThreatIntelPanel';
 import { OnionServiceAnalysisPanel } from './OnionServiceAnalysisPanel';
 import { BrowseAiPanel } from './BrowseAiPanel';
+import { InternetQueryPanel } from './InternetQueryPanel';
 import { Tool } from '../utils/tools';
 
 import { DossierDisplay } from './DossierDisplay';
@@ -60,6 +61,9 @@ interface WorkspaceProps {
     isProfileLoading: boolean;
     isPredictiveLoading: boolean;
     onEngagePredictiveAnalysis: () => void;
+    onBrowseWithAi: (query: string, log: (entry: Omit<AiLogEntry, 'timestamp'>) => void) => Promise<{ text: string; sources: Source[] }>;
+    selectedPipelines: string[];
+    onPipelineToggle: (category: string) => void;
 }
 
 type Tab = 'System' | 'Evidence' | 'AI Tools' | 'Surveillance';
@@ -122,6 +126,15 @@ export const Workspace: React.FC<WorkspaceProps> = (props) => {
         }
     }, [props.logAiInteraction, props.onNewEvidence]);
 
+    const handleBrowseQuery = async (query: string) => {
+        try {
+            return await props.onBrowseWithAi(query, props.logAiInteraction);
+        } catch (e) {
+            console.error("Internet Query failed", e);
+            return null;
+        }
+    };
+
     if (!props.target) {
         return null; 
     }
@@ -139,6 +152,7 @@ export const Workspace: React.FC<WorkspaceProps> = (props) => {
             case 'AI Tools':
                 return (
                     <div className="space-y-4">
+                        <InternetQueryPanel onQuery={handleBrowseQuery} />
                         <ImageGenerationPanel onNewEvidence={props.onNewEvidence} logAiInteraction={props.logAiInteraction} />
                         <TranscriptionPanel onNewEvidence={props.onNewEvidence} logAiInteraction={props.logAiInteraction} />
                         <HuggingFacePanel onNewEvidence={props.onNewEvidence} logAiInteraction={props.logAiInteraction} />
@@ -161,7 +175,12 @@ export const Workspace: React.FC<WorkspaceProps> = (props) => {
                 return (
                     <div className="space-y-4">
                         <AiEngineSelectorPanel activeEngineId={activeEngineId} onEngineChange={setActiveEngineId} disabled={props.isAnalyzing} />
-                        <CognitiveEnginePanel analysisPoints={props.analysisPoints} isAnalyzing={props.isAnalyzing} />
+                        <CognitiveEnginePanel 
+                            analysisPoints={props.analysisPoints} 
+                            isAnalyzing={props.isAnalyzing}
+                            selectedPipelines={props.selectedPipelines}
+                            onPipelineToggle={props.onPipelineToggle}
+                        />
                         <DeveloperPanel log={props.aiLog} />
                     </div>
                 );

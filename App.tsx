@@ -22,7 +22,8 @@ import {
     TargetProfileData,
     NetworkGraphData,
     PredictiveAnalysisData,
-    BrowseAiTaskResult
+    BrowseAiTaskResult,
+    browseWithAi,
 } from './safety/services/geminiService';
 import { COGNITIVE_ENGINES } from './utils/engines';
 import { getHistory, saveHistory, clearHistory, HistoryItem, AnalysisPoint, CrossVectorAnalysisResponse as CvaResponse } from './utils/historyStorage';
@@ -52,6 +53,7 @@ const App: React.FC = () => {
     // UI State
     const [alerts, setAlerts] = useState<Alert[]>([]);
     const [isHistoryVisible, setIsHistoryVisible] = useState(false);
+    const [selectedPipelines, setSelectedPipelines] = useState<string[]>(() => COGNITIVE_ENGINES.map(e => e.category));
     
     // Data & Logging
     const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -155,6 +157,14 @@ const App: React.FC = () => {
         setAlerts(prev => prev.filter(alert => alert.id !== id));
     };
 
+    const handlePipelineToggle = (category: string) => {
+        setSelectedPipelines(prev => 
+            prev.includes(category)
+                ? prev.filter(c => c !== category)
+                : [...prev, category]
+        );
+    };
+
     const resetState = () => {
         setTarget('');
         setInputValue('');
@@ -171,6 +181,7 @@ const App: React.FC = () => {
         setAiLog([]);
         setEvidence([]);
         setCaseVersion(0);
+        setSelectedPipelines(COGNITIVE_ENGINES.map(e => e.category)); // Reset to all selected
         clearInProgress();
         clearCase();
     };
@@ -183,7 +194,15 @@ const App: React.FC = () => {
         setIsAnalyzing(true);
         setError(null);
 
-        const allPoints = COGNITIVE_ENGINES.flatMap(engine =>
+        const enginesToRun = COGNITIVE_ENGINES.filter(engine => selectedPipelines.includes(engine.category));
+        
+        if (enginesToRun.length === 0) {
+            setError("No analysis pipelines selected. Please select at least one Cognitive Engine to begin.");
+            setIsAnalyzing(false);
+            return;
+        }
+
+        const allPoints = enginesToRun.flatMap(engine =>
             engine.questions.map(question => ({
                 category: engine.category,
                 question,
@@ -194,6 +213,12 @@ const App: React.FC = () => {
         );
 
         setAnalysisPoints(allPoints);
+        
+        if (allPoints.length === 0) {
+            postAnalysis(newTarget, []);
+            setIsAnalyzing(false);
+            return;
+        }
         
         try {
             let finalPoints: AnalysisPoint[] = [];
@@ -333,6 +358,9 @@ const App: React.FC = () => {
                             evidence={evidence}
                             onNewEvidence={handleNewEvidence}
                             onRunBrowseAiTask={runBrowseAiTask}
+                            onBrowseWithAi={browseWithAi}
+                            selectedPipelines={selectedPipelines}
+                            onPipelineToggle={handlePipelineToggle}
                         />
                     ) : (
                         <div className="flex-grow flex flex-col justify-center items-center">

@@ -22,10 +22,11 @@ export const COGNITIVE_ENGINES: AnalysisEngine[] = [
     {
         category: 'Global Financial Traces',
         questions: [
-            'Search global corporate registries (e.g., UK Companies House, Delaware, Singapore) for directorships or significant shareholdings.',
+            'Query World Bank and IMF records for any contracts, sanctions, or debarment lists associated with the target.',
+            'Investigate connections to the U.S. Federal Reserve system, including any speeches, publications, or board memberships.',
+            'Search national and state-level databases for unclaimed property or dormant accounts linked to the target or their known aliases.',
+            'Analyze public records from major government contract databases (e.g., USASpending, EU Tenders) for awards to the target or associated entities.',
             'Cross-reference the target against public databases of financial leaks (e.g., ICIJ Offshore Leaks) for offshore entity connections.',
-            'Identify international real estate holdings or high-value assets mentioned in public records or news archives.',
-            'Scan for public records of international litigation, bankruptcy, or regulatory filings involving the target or their known entities.',
             'Are there any publicly traceable cryptocurrency wallets or transactions on major blockchains linked to the target?',
         ]
     },
